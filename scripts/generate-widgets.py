@@ -3,7 +3,8 @@
 
 Replaces two dead third-party widgets (a disabled Vercel deployment and a
 rate-limited public github-readme-stats instance) with self-generated cards,
-refreshed daily by .github/workflows/update-widgets.yml. Stdlib only.
+refreshed daily from Aurelia's VM (GitHub Actions is billing-locked
+on the personal account). Stdlib only.
 """
 
 import json
@@ -129,33 +130,36 @@ def activity_svg(days: list[dict]) -> str:
 
 
 def pinned_svg(repo: dict) -> str:
-    width, height = 460, 158
+    # Same look as the streak card below it in the README: 401 wide,
+    # #0d0d0d background, light border, red labels, white numbers.
+    width, height = 401, 158
     name = escape(repo.get("full_name") or PINNED_REPO)
     description = repo.get("description") or ""
-    lines = textwrap.wrap(description, width=56)[:3]
-    if len(textwrap.wrap(description, width=56)) > 3 and lines:
+    wrapped = textwrap.wrap(description, width=48)
+    lines = wrapped[:3]
+    if len(wrapped) > 3 and lines:
         lines[-1] = lines[-1].rstrip(".") + "…"
     desc = "".join(
-        f'<text x="24" y="{68 + i * 19}" font-size="13.5" fill="#1a0000">{escape(line)}</text>'
+        f'<text x="24" y="{68 + i * 19}" font-size="13.5" fill="#c9d1d9">{escape(line)}</text>'
         for i, line in enumerate(lines)
     )
     language = escape(repo.get("language") or "")
     stars = repo.get("stargazers_count", 0)
     forks = repo.get("forks_count", 0)
     license_id = escape((repo.get("license") or {}).get("spdx_id") or "")
-    meta = f"● {language}    ★ {stars}    ⑂ {forks}"
+    meta = f"{language}    ★ {stars}    ⑂ {forks}"
     if license_id and license_id != "NOASSERTION":
         meta += f"    {license_id}"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{name}">
-  <rect width="{width}" height="{height}" rx="12" fill="{RED}"/>
+  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="4.5" fill="#0d0d0d" stroke="#E4E2E2"/>
   <g font-family="'Segoe UI', Ubuntu, Sans-Serif">
-    <text x="24" y="38" font-size="17" font-weight="700" fill="#ffffff">{name}</text>
+    <circle cx="29" cy="32" r="5" fill="#FF0000"/>
+    <text x="44" y="38" font-size="16" font-weight="700" fill="#ffffff">{name}</text>
     {desc}
-    <text x="24" y="{height - 20}" font-size="13" font-weight="600" fill="#ffffff">{escape(meta)}</text>
+    <text x="24" y="{height - 20}" font-size="13" font-weight="600" fill="#FF0000">{escape(meta)}</text>
   </g>
 </svg>
 """
-
 
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
