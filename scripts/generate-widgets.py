@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Generate the profile README widgets as committed SVGs.
+
+Replaces two dead third-party widgets (a disabled Vercel deployment and a
+rate-limited public github-readme-stats instance) with self-generated cards,
+refreshed daily by .github/workflows/update-widgets.yml. Stdlib only.
+"""
+
+import json
+import os
+import subprocess
+import textwrap
+import urllib.request
+from datetime import date
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+USER = "muhamadgalihsaputra"
+PINNED_REPO = "galyarderlabs/forge-anything"
+DAYS = 10
+RED = "#FF1001"
+
+
+def token() -> str:
+    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
+        if os.environ.get(name):
+            return os.environ[name]
+    try:
+        return subprocess.check_output(
+            ["gh", "auth", "token"], text=True, timeout=10
+        ).strip()
+    except Exception:
+        return ""
+
+
+def api(url: str, payload: dict | None = None) -> dict:
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "profile-widgets"}
+    if token():
+        headers["Authorization"] = f"Bearer {token()}"
+    data = json.dumps(payload).encode() if payload is not None else None
+    if data:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.load(resp)
+
+
+def contributions() -> list[dict]:
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            weeks { contributionDays { date contributionCount } }
+          }
+        }
+      }
+    }
+    """
+    result = api(
+        "https://api.github.com/graphql",
+        {"query": query, "variables": {"login": USER}},
+    )
+    if result.get("errors"):
+        raise RuntimeError(f"GraphQL errors: {result['errors']}")
+    weeks = result["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    days = [day for week in weeks for day in week["contributionDays"]]
+    today = date.today().isoformat()
+    days = [d for d in days if d["date"] <= today]
+    return days[-DAYS:]
+
+
+def activity_svg(days: list[dict]) -> str:
+    width, height = 900, 300
+    left, right, top, bottom = 64, 856, 76, 238
+    counts = [d["contributionCount"] for d in days]
+    peak = max(counts) if counts else 0
+    scale_max = max(peak, 10)
+    step = (right - left) / max(len(days) - 1, 1)
+
+    def x(i: int) -> float:
+        return left + i * step
+
+    def y(count: int) -> float:
+        return bottom - (count / scale_max) * (bottom - top)
+
+    points = [(x(i), y(c)) for i, c in enumerate(counts)]
+    line = " ".join(f"{px:.1f},{py:.1f}" for px, py in points)
+    area = f"{left},{bottom} " + line + f" {right},{bottom}"
+    total = sum(counts)
+
+    grid = []
+    for frac in (0, 0.5, 1.0):
+        gy = bottom - frac * (bottom - top)
+        value = round(scale_max * frac)
+        grid.append(
+            f'<line x1="{left}" y1="{gy:.1f}" x2="{right}" y2="{gy:.1f}" '
+            f'stroke="#30363d" stroke-width="1"/>'
+            f'<text x="{left - 10}" y="{gy + 4:.1f}" text-anchor="end" '
+            f'font-size="12" fill="#8b949e">{value}</text>'
+        )
+
+    labels = []
+    for i, day in enumerate(days):
+        d = date.fromisoformat(day["date"])
+        labels.append(
+            f'<text x="{x(i):.1f}" y="{bottom + 24}" text-anchor="middle" '
+            f'font-size="12" fill="#c9d1d9">{d.strftime("%b %-d")}</text>'
+            f'<text x="{x(i):.1f}" y="{y(counts[i]) - 12:.1f}" text-anchor="middle" '
+            f'font-size="12" font-weight="600" fill="#ffffff">{counts[i]}</text>'
+            f'<circle cx="{x(i):.1f}" cy="{y(counts[i]):.1f}" r="4.5" '
+            f'fill="#ffffff" stroke="{RED}" stroke-width="2"/>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="My Contributions">
+  <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" fill="#0d1117" stroke="{RED}" stroke-width="2"/>
+  <text x="40" y="44" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="21" font-weight="700" fill="#ffffff">My Contributions</text>
+  <text x="{width - 40}" y="44" text-anchor="end" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="14" fill="#c9d1d9">{total} contributions · last {len(days)} days</text>
+  <g font-family="'Segoe UI', Ubuntu, Sans-Serif">
+    {''.join(grid)}
+    <polygon points="{area}" fill="{RED}" opacity="0.32"/>
+    <polyline points="{line}" fill="none" stroke="{RED}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    {''.join(labels)}
+  </g>
+</svg>
+"""
+
+
+def pinned_svg(repo: dict) -> str:
+    width, height = 460, 158
+    name = escape(repo.get("full_name") or PINNED_REPO)
+    description = repo.get("description") or ""
+    lines = textwrap.wrap(description, width=56)[:3]
+    if len(textwrap.wrap(description, width=56)) > 3 and lines:
+        lines[-1] = lines[-1].rstrip(".") + "…"
+    desc = "".join(
+        f'<text x="24" y="{68 + i * 19}" font-size="13.5" fill="#1a0000">{escape(line)}</text>'
+        for i, line in enumerate(lines)
+    )
+    language = escape(repo.get("language") or "")
+    stars = repo.get("stargazers_count", 0)
+    forks = repo.get("forks_count", 0)
+    license_id = escape((repo.get("license") or {}).get("spdx_id") or "")
+    meta = f"● {language}    ★ {stars}    ⑂ {forks}"
+    if license_id and license_id != "NOASSERTION":
+        meta += f"    {license_id}"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{name}">
+  <rect width="{width}" height="{height}" rx="12" fill="{RED}"/>
+  <g font-family="'Segoe UI', Ubuntu, Sans-Serif">
+    <text x="24" y="38" font-size="17" font-weight="700" fill="#ffffff">{name}</text>
+    {desc}
+    <text x="24" y="{height - 20}" font-size="13" font-weight="600" fill="#ffffff">{escape(meta)}</text>
+  </g>
+</svg>
+"""
+
+
+def main() -> None:
+    ASSETS.mkdir(exist_ok=True)
+    days = contributions()
+    (ASSETS / "activity-graph.svg").write_text(activity_svg(days), encoding="utf-8")
+    repo = api(f"https://api.github.com/repos/{PINNED_REPO}")
+    (ASSETS / "pinned-repo.svg").write_text(pinned_svg(repo), encoding="utf-8")
+    print(f"activity: {len(days)} days, total {sum(d['contributionCount'] for d in days)}")
+    print(f"pinned: {repo.get('full_name')} ★{repo.get('stargazers_count')}")
+
+
+if __name__ == "__main__":
+    main()

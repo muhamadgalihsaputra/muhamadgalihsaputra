@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="158" viewBox="0 0 460 158" role="img" aria-label="galyarderlabs/forge-anything">
+  <rect width="460" height="158" rx="12" fill="#FF1001"/>
+  <g font-family="'Segoe UI', Ubuntu, Sans-Serif">
+    <text x="24" y="38" font-size="17" font-weight="700" fill="#ffffff">galyarderlabs/forge-anything</text>
+    <text x="24" y="68" font-size="13.5" fill="#1a0000">A whole system for AI agents: skills, agents and</text><text x="24" y="87" font-size="13.5" fill="#1a0000">commands for the full lifecycle, plus an MCP server, a</text><text x="24" y="106" font-size="13.5" fill="#1a0000">CLI and native plugins for every harness. Turn any…</text>
+    <text x="24" y="138" font-size="13" font-weight="600" fill="#ffffff">● Rust    ★ 38    ⑂ 7    GPL-3.0</text>
+  </g>
+</svg>

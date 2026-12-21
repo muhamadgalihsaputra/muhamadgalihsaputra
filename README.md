@@ -96,7 +96,7 @@ In all my projects, I prioritize concrete utility and quality over speculative n
 
 <!-- My contributions title -->
 
- [![Ashutosh's github activity graph](https://github-readme-activity-graph.vercel.app/graph?username=muhamadgalihsaputra&custom_title=My%20Contributions&hide_border=false&theme=high-contrast&border_color=FF1001&bg_color=transparent&radius=16&area_color=FF1001&area=true&point=ffffff&line=FF1001&days=10&text_color=ffffff&title_color=ffffff&include_all_commits=true&count_private=true)](https://github.com/caiquegomesdev/github-readme-activity-graph)
+ [![My Contributions](./assets/activity-graph.svg)](https://github.com/muhamadgalihsaputra)
 
 
 <table align="center" width="100%">
@@ -112,7 +112,7 @@ In all my projects, I prioritize concrete utility and quality over speculative n
     </td>
     <!---->
     <td valign="top" align="center" width="55%">
-      <img src="https://github-readme-stats-rushis-projects-a131b45c.vercel.app/api/pin/?username=galyarderlabs&repo=galyarder-framework&theme=dark&bg_color=FF1001&title_color=e0fbfc&text_color=000000&hide_border=true&description_lines_count=7&icon_color=ffffff&cache_seconds=86400" />
+      <a href="https://github.com/galyarderlabs/forge-anything"><img src="./assets/pinned-repo.svg" alt="galyarderlabs/forge-anything" /></a>
       </br>
       </br>
       <a href="https://git.io/streak-stats">
