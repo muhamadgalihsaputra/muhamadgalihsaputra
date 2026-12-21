@@ -1,7 +1,7 @@
 <!-- Banner  -->
 <div align="center">
   <a href="https://github.com/muhamadgalihsaputra">
-    <img src="./assets/banner.webp" alt="galih. Empowering Human Intent." width="100%" />
+    <img src="./assets/banner-dreamy.webp" alt="galih. Empowering Human Intent." width="100%" />
   </a>
 </div>
 
