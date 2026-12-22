@@ -19,6 +19,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 USER = "muhamadgalihsaputra"
+ORGS = ["galyarderlabs", "niyatna", "galihlab"]
 PINNED_REPO = "galyarderlabs/forge-anything"
 DAYS = 10
 RED = "#FF1001"
@@ -161,14 +162,61 @@ def pinned_svg(repo: dict) -> str:
 </svg>
 """
 
+def total_stars() -> int:
+    # Personal account plus every org, non-fork repos only. The old
+    # third-party star counter only saw the personal account (and now
+    # returns 0), so the badge understated the real total.
+    total = 0
+    for owner in [USER, *ORGS]:
+        page = 1
+        while True:
+            repos = api(
+                f"https://api.github.com/users/{owner}/repos"
+                f"?per_page=100&page={page}&type=owner"
+            )
+            if not repos:
+                break
+            total += sum(
+                r.get("stargazers_count", 0) for r in repos if not r.get("fork")
+            )
+            if len(repos) < 100:
+                break
+            page += 1
+    return total
+
+
+def stars_badge_svg(stars: int) -> str:
+    # Same for-the-badge look as the badge it replaces: red label
+    # segment with a white star, black value segment.
+    label = "STARS"
+    value = str(stars)
+    label_w = 78
+    value_w = 16 + 9 * len(value)
+    width = label_w + value_w
+    height = 28
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{label}: {value}">
+  <rect width="{label_w}" height="{height}" fill="{RED}"/>
+  <rect x="{label_w}" width="{value_w}" height="{height}" fill="#000000"/>
+  <path d="M14 6.2l2.1 4.6 5 .6-3.7 3.4 1 4.9-4.4-2.5-4.4 2.5 1-4.9-3.7-3.4 5-.6z" fill="#ffffff"/>
+  <g font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="11" font-weight="700" letter-spacing="1">
+    <text x="{label_w - 8}" y="18.5" text-anchor="end" fill="#ffffff">{label}</text>
+    <text x="{label_w + value_w / 2}" y="18.5" text-anchor="middle" fill="#ffffff">{value}</text>
+  </g>
+</svg>
+"""
+
+
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
     days = contributions()
     (ASSETS / "activity-graph.svg").write_text(activity_svg(days), encoding="utf-8")
     repo = api(f"https://api.github.com/repos/{PINNED_REPO}")
     (ASSETS / "pinned-repo.svg").write_text(pinned_svg(repo), encoding="utf-8")
+    stars = total_stars()
+    (ASSETS / "stars-badge.svg").write_text(stars_badge_svg(stars), encoding="utf-8")
     print(f"activity: {len(days)} days, total {sum(d['contributionCount'] for d in days)}")
     print(f"pinned: {repo.get('full_name')} ★{repo.get('stargazers_count')}")
+    print(f"stars: {stars} (personal + {', '.join(ORGS)})")
 
 
 if __name__ == "__main__":

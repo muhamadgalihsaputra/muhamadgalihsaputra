@@ -9,11 +9,11 @@
 
 <div align="center">
 
-  <a href="https://api.github-star-counter.workers.dev/user/muhamadgalihsaputra">
-    <img width="120px" 
-        alt="Stars" 
-        title="Stars Profile" 
-        src="https://custom-icon-badges.herokuapp.com/badge/dynamic/json?logo=star&color=000000&labelColor=FF1001&logoColor=ffffff&label=Stars&style=for-the-badge&query=%24.stars&url=https://api.github-star-counter.workers.dev/user/muhamadgalihsaputra" /> 
+  <a href="https://github.com/galyarderlabs">
+    <img height="28px"
+        alt="Stars"
+        title="Stars Profile"
+        src="./assets/stars-badge.svg" />
   </a>
   &nbsp;&nbsp;
   <a href="https://github.com/muhamadgalihsaputra">
