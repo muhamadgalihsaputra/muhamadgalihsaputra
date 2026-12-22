@@ -7,6 +7,7 @@ refreshed daily from Aurelia's VM (GitHub Actions is billing-locked
 on the personal account). Stdlib only.
 """
 
+import base64
 import json
 import os
 import subprocess
@@ -130,20 +131,42 @@ def activity_svg(days: list[dict]) -> str:
 """
 
 
+HEADER_URL = (
+    "https://raw.githubusercontent.com/galyarderlabs/forge-anything"
+    "/main/docs/assets/social-preview.png"
+)
+
+
+def header_data_uri() -> str:
+    # The Forge header image already carries the name, so the card is
+    # the header on top and the numbers below. GitHub strips external
+    # images from SVGs, so the header rides inside as a data URI,
+    # downscaled to card width first.
+    cached = ASSETS / "forge-header.jpg"
+    try:
+        req = urllib.request.Request(HEADER_URL, headers={"User-Agent": "profile-widgets"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read()
+        from PIL import Image
+        import io
+
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        im = im.resize((802, 401), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=82, optimize=True)
+        cached.write_bytes(buf.getvalue())
+    except Exception:
+        if not cached.exists():
+            raise
+    return "data:image/jpeg;base64," + base64.b64encode(cached.read_bytes()).decode()
+
+
 def pinned_svg(repo: dict) -> str:
-    # Same look as the streak card below it in the README: 401 wide,
-    # #0d0d0d background, light border, red labels, white numbers.
-    width, height = 401, 158
+    # Header image on top (it already says the name), numbers below.
+    # Same width as the streak card under it in the README.
+    width, img_h, bar_h = 401, 201, 40
+    height = img_h + bar_h
     name = escape(repo.get("full_name") or PINNED_REPO)
-    description = repo.get("description") or ""
-    wrapped = textwrap.wrap(description, width=48)
-    lines = wrapped[:3]
-    if len(wrapped) > 3 and lines:
-        lines[-1] = lines[-1].rstrip(".") + "…"
-    desc = "".join(
-        f'<text x="24" y="{68 + i * 19}" font-size="13.5" fill="#c9d1d9">{escape(line)}</text>'
-        for i, line in enumerate(lines)
-    )
     language = escape(repo.get("language") or "")
     stars = repo.get("stargazers_count", 0)
     forks = repo.get("forks_count", 0)
@@ -152,13 +175,13 @@ def pinned_svg(repo: dict) -> str:
     if license_id and license_id != "NOASSERTION":
         meta += f"    {license_id}"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{name}">
-  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="4.5" fill="#0d0d0d" stroke="#E4E2E2"/>
-  <g font-family="'Segoe UI', Ubuntu, Sans-Serif">
-    <circle cx="29" cy="32" r="5" fill="#FF0000"/>
-    <text x="44" y="38" font-size="16" font-weight="700" fill="#ffffff">{name}</text>
-    {desc}
-    <text x="24" y="{height - 20}" font-size="13" font-weight="600" fill="#FF0000">{escape(meta)}</text>
+  <defs><clipPath id="card"><rect width="{width}" height="{height}" rx="8"/></clipPath></defs>
+  <g clip-path="url(#card)">
+    <image href="{header_data_uri()}" x="0" y="0" width="{width}" height="{img_h}" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="0" y="{img_h}" width="{width}" height="{bar_h}" fill="#0d0d0d"/>
   </g>
+  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="none" stroke="#E4E2E2"/>
+  <text x="{width / 2}" y="{img_h + 26}" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="14" font-weight="700" fill="#FF0000">{escape(meta)}</text>
 </svg>
 """
 
