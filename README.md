@@ -102,8 +102,10 @@ In all my projects, I prioritize concrete utility and quality over speculative n
 <table align="center" width="100%">
   <tr>
     <!-- Skills Left -->
-    <td valign="middle" align="center" width="45%">
+    <td valign="top" align="center" width="45%">
       <h3 style="margin-bottom: 4px;">My Tech Stack</h3>
+      <br>
+      <br>
       <img src="https://skillicons.dev/icons?i=rust,ts,go,py,js,solidity&perline=6" /><br>
       <img src="https://skillicons.dev/icons?i=react,nextjs,vue,tailwind,vite,tauri&perline=6" /><br>
       <img src="https://skillicons.dev/icons?i=nodejs,bun,postgres,sqlite,redis,docker&perline=6" /><br>
