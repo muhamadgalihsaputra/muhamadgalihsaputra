@@ -105,9 +105,9 @@ In all my projects, I prioritize concrete utility and quality over speculative n
     <td valign="top" align="center" width="45%">
       <h3 style="margin-bottom: 4px;">My Tech Stack</h3>
       <img src="https://skillicons.dev/icons?i=rust,ts,go,py,js,solidity&perline=6" /><br>
-      <img src="https://skillicons.dev/icons?i=react,nextjs,vue,tailwind,vite,nodejs&perline=6" /><br>
-      <img src="https://skillicons.dev/icons?i=bun,postgres,redis,docker,linux,arch&perline=6" /><br>
-      <img src="https://skillicons.dev/icons?i=nginx,terraform,git,github&perline=6" /><br>
+      <img src="https://skillicons.dev/icons?i=react,nextjs,vue,tailwind,vite,tauri&perline=6" /><br>
+      <img src="https://skillicons.dev/icons?i=nodejs,bun,postgres,sqlite,redis,docker&perline=6" /><br>
+      <img src="https://skillicons.dev/icons?i=linux,nginx,terraform,cloudflare,git,bash&perline=6" /><br>
     </td>
     <!---->
     <td valign="top" align="center" width="55%">
