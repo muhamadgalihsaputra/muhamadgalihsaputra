@@ -181,7 +181,7 @@ def pinned_svg(repo: dict) -> str:
     <rect x="0" y="{img_h}" width="{width}" height="{bar_h}" fill="#0d0d0d"/>
   </g>
   <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="none" stroke="#E4E2E2"/>
-  <text x="{width / 2}" y="{img_h + 26}" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="14" font-weight="700" fill="#FF0000">{escape(meta)}</text>
+  <text x="{width / 2}" y="{img_h + 26}" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="14" font-weight="700" fill="#ffffff">{escape(meta)}</text>
 </svg>
 """
 

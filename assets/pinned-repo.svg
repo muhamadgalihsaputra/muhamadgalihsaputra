@@ -5,5 +5,5 @@
     <rect x="0" y="201" width="401" height="40" fill="#0d0d0d"/>
   </g>
   <rect x="0.5" y="0.5" width="400" height="240" rx="8" fill="none" stroke="#E4E2E2"/>
-  <text x="200.5" y="227" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="14" font-weight="700" fill="#FF0000">Rust    ★ 38    ⑂ 7    GPL-3.0</text>
+  <text x="200.5" y="227" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Sans-Serif" font-size="14" font-weight="700" fill="#ffffff">Rust    ★ 38    ⑂ 7    GPL-3.0</text>
 </svg>
