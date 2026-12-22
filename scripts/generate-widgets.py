@@ -234,7 +234,7 @@ def main() -> None:
     days = contributions()
     (ASSETS / "activity-graph.svg").write_text(activity_svg(days), encoding="utf-8")
     repo = api(f"https://api.github.com/repos/{PINNED_REPO}")
-    (ASSETS / "pinned-repo.svg").write_text(pinned_svg(repo), encoding="utf-8")
+    (ASSETS / "forge-card.svg").write_text(pinned_svg(repo), encoding="utf-8")
     stars = total_stars()
     (ASSETS / "stars-badge.svg").write_text(stars_badge_svg(stars), encoding="utf-8")
     print(f"activity: {len(days)} days, total {sum(d['contributionCount'] for d in days)}")

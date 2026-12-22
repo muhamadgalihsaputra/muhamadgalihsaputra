@@ -113,7 +113,7 @@ In all my projects, I prioritize concrete utility and quality over speculative n
     </td>
     <!---->
     <td valign="top" align="center" width="55%">
-      <a href="https://github.com/galyarderlabs/forge-anything"><img src="./assets/pinned-repo.svg?v=3" alt="galyarderlabs/forge-anything" /></a>
+      <a href="https://github.com/galyarderlabs/forge-anything"><img src="./assets/forge-card.svg" alt="galyarderlabs/forge-anything" /></a>
       </br>
       </br>
       <a href="https://git.io/streak-stats">
